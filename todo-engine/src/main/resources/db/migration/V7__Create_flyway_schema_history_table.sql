@@ -1,0 +1,2 @@
+-- Flyway will automatically create the schema_history table, no need to create it manually here
+-- This file is only to maintain the integrity of migration scripts

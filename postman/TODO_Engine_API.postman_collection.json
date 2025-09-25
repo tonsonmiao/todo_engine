@@ -1,0 +1,518 @@
+{
+  "info": {
+    "name": "TODO Engine API",
+    "description": "实时协作TODO列表应用API集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8088",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "认证管理",
+      "item": [
+        {
+          "name": "用户注册",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"displayName\": \"Test User\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "用户登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('jwt_token', response.data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "用户管理",
+      "item": [
+        {
+          "name": "获取当前用户信息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "更新用户信息",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/me?displayName=Updated Name&avatar=https://example.com/avatar.jpg",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "me"],
+              "query": [
+                {
+                  "key": "displayName",
+                  "value": "Updated Name"
+                },
+                {
+                  "key": "avatar",
+                  "value": "https://example.com/avatar.jpg"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TODO列表管理",
+      "item": [
+        {
+          "name": "创建TODO列表",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"工作列表\",\n  \"description\": \"日常工作安排\",\n  \"isPublic\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取TODO列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists?page=0&size=20&sortBy=createdAt&sortDirection=desc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortDirection",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取TODO列表详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "更新TODO列表",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"更新后的工作列表\",\n  \"description\": \"更新后的描述\",\n  \"isPublic\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "删除TODO列表",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "搜索TODO列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/search?keyword=工作&page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "search"],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "工作"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "TODO项目管理",
+      "item": [
+        {
+          "name": "创建TODO项目",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"完成项目文档\",\n  \"description\": \"编写项目技术文档\",\n  \"status\": \"NOT_STARTED\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-15T18:00:00\",\n  \"assignedUserId\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取TODO项目列表",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items?page=0&size=20&sortBy=createdAt&sortDirection=desc",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortDirection",
+                  "value": "desc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取TODO项目详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "更新TODO项目",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"完成项目文档\",\n  \"description\": \"编写项目技术文档\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-15T18:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "删除TODO项目",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items", "1"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "按状态获取TODO项目",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/todo-lists/1/items/status/COMPLETED?page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "todo-lists", "1", "items", "status", "COMPLETED"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "协作管理",
+      "item": [
+        {
+          "name": "分享TODO列表",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 2,\n  \"permission\": \"WRITE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/collaboration/lists/1/share",
+              "host": ["{{base_url}}"],
+              "path": ["api", "collaboration", "lists", "1", "share"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "更新用户权限",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 2,\n  \"permission\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/collaboration/lists/1/permissions/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "collaboration", "lists", "1", "permissions", "2"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "移除用户权限",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/collaboration/lists/1/permissions/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "collaboration", "lists", "1", "permissions", "2"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "获取列表权限",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/collaboration/lists/1/permissions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "collaboration", "lists", "1", "permissions"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "系统监控",
+      "item": [
+        {
+          "name": "健康检查",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/health",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "应用信息",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/info",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "info"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "应用指标",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/actuator/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["actuator", "metrics"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
